@@ -1,0 +1,4 @@
+---
+# Read by the EXTENDS-REMOTE check of features.py
+DISABLE_LINTERS:
+  - MARKDOWN_MARKDOWNLINT
