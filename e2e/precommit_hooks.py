@@ -17,7 +17,7 @@ def run(context):
     hooks = DOCKER_HOOKS + NATIVE_HOOKS
     precommit_config = (
         "repos:\n  - repo: https://github.com/oxsecurity/megalinter\n"
-        f"    rev: {context.megalinter}\n    hooks:\n"
+        f"    rev: {context.source_ref}\n    hooks:\n"
     ) + "".join(f"      - id: {hook}\n" for hook in hooks)
     env = {"MEGALINTER_HOME": os.path.join(context.work_dir, "home")}
     release = context.megalinter.removeprefix("v")

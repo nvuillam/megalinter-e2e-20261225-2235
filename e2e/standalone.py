@@ -61,7 +61,7 @@ def check_linter(context, sources, linter, test_folder):
         timeout=1200,
     )
     context.own(folder)
-    _report, linters = read_report(folder, f"megalinter-reports/{linter}")
+    _report, linters = read_report(folder, f"megalinter-reports/{linter.lower()}")
     lint = linters.get(linter)
     if lint is None:
         context.record(linter, FAIL, f"no result, {result.excerpt(lines=3)}")

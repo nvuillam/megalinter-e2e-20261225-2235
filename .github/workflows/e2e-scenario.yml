@@ -93,3 +93,4 @@ jobs:
           name: e2e-${{ matrix.job.name }}
           path: e2e-results
           if-no-files-found: error
+          include-hidden-files: true

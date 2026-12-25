@@ -14,6 +14,8 @@ import time
 OK, WARN, FAIL, SKIP = "OK", "WARN", "FAIL", "SKIP"
 MEGALINTER_REPO = "oxsecurity/megalinter"
 IMAGE_ROOT = "ghcr.io/oxsecurity/megalinter"
+# The beta git tag is old: only the images of the beta version are kept up to date
+SOURCE_REFS = {"beta": "main"}
 ANSI_REGEX = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 # GitHub Actions variables would point MegaLinter to the checkout of the test repository.
 # The virtual environment of this script must not be used by the uv calls of native mode
@@ -42,6 +44,7 @@ class Context:
         self.megalinter = versions["megalinter"]
         self.runner_version = versions["runner"]
         self.reference = versions["reference"]
+        self.source_ref = SOURCE_REFS.get(self.megalinter, self.megalinter)
         self.output_dir = os.path.abspath(output_dir)
         self.logs_dir = os.path.join(self.output_dir, "logs")
         os.makedirs(self.logs_dir, exist_ok=True)
@@ -178,6 +181,7 @@ class Context:
 
     def workspace(self, name, files, config=None, commit=True):
         folder = os.path.join(self.work_dir, "workspaces", name)
+        os.makedirs(folder)
         write_files(folder, files)
         if config is not None:
             write_files(folder, {".mega-linter.yml": config})
@@ -199,7 +203,7 @@ class Context:
         self.run(
             "sources-clone",
             ["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse"]
-            + ["--branch", self.megalinter]
+            + ["--branch", self.source_ref]
             + [f"https://github.com/{MEGALINTER_REPO}.git", destination],
         )
         self.run(

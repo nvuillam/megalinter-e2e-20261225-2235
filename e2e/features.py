@@ -22,6 +22,9 @@ from demo import (
 
 PLUGIN_URL = "https://raw.githubusercontent.com/oxsecurity/megalinter/main/.automation/test/mega-linter-plugin-test/test.megalinter-descriptor.yml"
 
+# By default, a linter in both lists stays enabled
+DISABLE_FIRST = "ENABLE_DISABLE_LINTERS_PRIORITY: DISABLE\n"
+
 
 def run(context):
     if context.pull("pull-candidate", context.megalinter).code != 0:
@@ -193,7 +196,7 @@ def filters(context):
     files = dict(DEMO_FILES, **{"generated/app.py": DEMO_FILES["src/totals.py"]})
     extra = 'FILTER_REGEX_EXCLUDE: "(src/totals)"\n'
     extra += yaml_list("ADDITIONAL_EXCLUDED_DIRECTORIES", ["generated"])
-    extra += yaml_list("DISABLE_LINTERS", ["YAML_YAMLLINT"])
+    extra += yaml_list("DISABLE_LINTERS", ["YAML_YAMLLINT"]) + DISABLE_FIRST
     _folder, _result, _report, linters = lint_demo(
         context, "filters", files=files, extra=extra
     )
@@ -271,7 +274,7 @@ def commands(context):
 
 
 def extends(context):
-    files = dict(DEMO_FILES, **{"base.yml": "DISABLE_LINTERS: [YAML_YAMLLINT]\n"})
+    files = dict(DEMO_FILES, **{"base.yml": "DISABLE_LINTERS: [YAML_YAMLLINT]\n" + DISABLE_FIRST})
     _folder, _result, _report, linters = lint_demo(
         context, "extends-local", files=files, extra="EXTENDS: base.yml\n"
     )
@@ -375,7 +378,7 @@ def standalone_linter(context):
         *["--json", "src/totals.py"],
     )
     context.own(folder)
-    _report, linters = read_report(folder, "megalinter-reports/PYTHON_RUFF")
+    _report, linters = read_report(folder, "megalinter-reports/python_ruff")
     context.check(
         "STANDALONE-LINTER",
         failing(linters) == ["PYTHON_RUFF"]
@@ -396,7 +399,7 @@ def podman(context):
         *["--release", context.megalinter, "--json"],
     )
     context.own(folder)
-    _report, linters = read_report(folder, "megalinter-reports/PYTHON_RUFF")
+    _report, linters = read_report(folder, "megalinter-reports/python_ruff")
     context.check(
         "PODMAN",
         failing(linters) == ["PYTHON_RUFF"],
